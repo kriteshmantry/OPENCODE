@@ -83,8 +83,9 @@ export default function AsciiWordmark({ text, className = '' }: Props) {
 
     function draw(now: number) {
       const styles = getComputedStyle(document.documentElement)
-      const primary = styles.getPropertyValue('--primary').trim() || '#00ff41'
-      const accent = styles.getPropertyValue('--accent').trim() || '#00d4ff'
+      const primary = styles.getPropertyValue('--primary').trim() || '#4ade80'
+      const accent = styles.getPropertyValue('--accent').trim() || '#38d6f5'
+      const ink = styles.getPropertyValue('--fg').trim() || '#eef2f0'
       const muted = styles.getPropertyValue('--muted-fg').trim() || '#5a7870'
 
       ctx!.clearRect(0, 0, width, rows * cellH)
@@ -118,11 +119,12 @@ export default function AsciiWordmark({ text, className = '' }: Props) {
             else if (Math.random() < 0.004) chars[i] = randDense()
             const glow = Math.max(near, ripple)
             // Solid cell behind the glyph carries the letter shape
-            ctx!.globalAlpha = 0.1 + wave * 0.08 + glow * 0.25
-            ctx!.fillStyle = primary
+            // White at rest; green only where the pointer or a ripple touches
+            ctx!.globalAlpha = 0.05 + wave * 0.05 + glow * 0.22
+            ctx!.fillStyle = glow > 0.15 ? primary : ink
             ctx!.fillRect(x, y, cellW - 1, cellH - 1)
-            ctx!.globalAlpha = 0.55 + wave * 0.3 + glow * 0.4
-            ctx!.fillStyle = glow > 0.55 ? '#ffffff' : glow > 0.2 ? accent : primary
+            ctx!.globalAlpha = 0.4 + wave * 0.4 + glow * 0.4
+            ctx!.fillStyle = glow > 0.55 ? accent : glow > 0.15 ? primary : ink
             ctx!.fillText(chars[i], x, y)
           } else if (near > 0 || ripple > 0) {
             // Hidden code surfaces in the gaps near the pointer

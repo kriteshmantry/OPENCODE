@@ -54,12 +54,12 @@ export default function NavBar({ theme, onThemeToggle, onJoinClick, onOpenSearch
         {/* Logo */}
         <Link
           to="/"
-          className="font-mono font-bold text-primary text-base md:text-lg tracking-tight glow-text flex items-center gap-2.5 group"
+          className="font-mono font-bold text-fg text-base md:text-lg tracking-tight flex items-center gap-2.5 group"
         >
-          <div className="w-7 h-7 rounded-md border border-primary/40 bg-card/90 p-1 flex items-center justify-center shadow-[0_0_10px_rgba(var(--primary-rgb),0.25)] group-hover:border-primary transition-all">
+          <div className="w-7 h-7 border border-borderc bg-card/90 p-1 flex items-center justify-center group-hover:border-primary/60 transition-colors">
             <OpenCodeLogo showText={false} className="w-full h-full" />
           </div>
-          <span className="hidden sm:inline text-muted-fg font-normal text-sm">&gt;_</span>
+          <span className="hidden sm:inline text-primary font-normal text-sm">&gt;_</span>
           <span>OpenCode <span className="text-muted-fg font-normal text-xs md:text-sm">NITR</span></span>
         </Link>
 
@@ -73,17 +73,17 @@ export default function NavBar({ theme, onThemeToggle, onJoinClick, onOpenSearch
                   <Link
                     to={item.to}
                     className={`relative font-mono text-xs px-3 py-1.5 transition-colors duration-200 flex items-center gap-1.5 ${
-                      active ? 'text-primary font-bold' : 'text-muted-fg hover:text-fg hover:bg-card/60'
+                      active ? 'text-fg font-bold' : 'text-muted-fg hover:text-fg hover:bg-card/60'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="nav-active"
-                        className="absolute inset-0 bg-primary/15 border border-primary/40 shadow-[0_0_12px_rgba(var(--primary-rgb),0.25)]"
+                        className="absolute inset-0 bg-fg/[0.07] border border-fg/15"
                         transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                       />
                     )}
-                    {active && <span className="relative w-1.5 h-1.5 bg-primary animate-pulse" />}
+                    {active && <span className="relative w-1.5 h-1.5 bg-primary" />}
                     <span className="relative">{item.label}</span>
                   </Link>
                 ) : (
@@ -121,7 +121,7 @@ export default function NavBar({ theme, onThemeToggle, onJoinClick, onOpenSearch
           <button
             onClick={onThemeToggle}
             className="flex items-center gap-2 px-2.5 py-1.5 rounded-sm border border-borderc bg-card/90 hover:border-primary transition-all duration-200 font-mono text-xs cursor-pointer shadow-sm group select-none"
-            title={`Active Theme: ${theme === 'green' ? 'Matrix Green (#00ff41)' : 'Cobalt Blue (#1C6DFD)'} — Click to switch theme`}
+            title={`Active Theme: ${theme === 'green' ? 'Matrix Green (#4ade80)' : 'Cobalt Blue (#4d8dff)'} — Click to switch theme`}
             aria-label="Switch theme"
           >
             {/* Dual color indicator pill */}
@@ -129,30 +129,31 @@ export default function NavBar({ theme, onThemeToggle, onJoinClick, onOpenSearch
               <span
                 className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
                   theme === 'green'
-                    ? 'bg-[#00ff41] shadow-[0_0_8px_#00ff41] scale-110'
-                    : 'bg-[#00ff41]/25 opacity-40'
+                    ? 'bg-[#4ade80] shadow-[0_0_8px_#4ade80] scale-110'
+                    : 'bg-[#4ade80]/25 opacity-40'
                 }`}
-                title="Matrix Green (#00ff41)"
+                title="Matrix Green (#4ade80)"
               />
               <span
                 className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
                   theme === 'blue'
-                    ? 'bg-[#1C6DFD] shadow-[0_0_8px_#1C6DFD] scale-110'
-                    : 'bg-[#1C6DFD]/25 opacity-40'
+                    ? 'bg-[#4d8dff] shadow-[0_0_8px_#4d8dff] scale-110'
+                    : 'bg-[#4d8dff]/25 opacity-40'
                 }`}
-                title="Cobalt Blue (#1C6DFD)"
+                title="Cobalt Blue (#4d8dff)"
               />
             </div>
             <span className="hidden sm:inline font-bold text-[11px] tracking-wider uppercase text-fg group-hover:text-primary transition-colors">
               {theme === 'green' ? 'GREEN' : 'BLUE'}
             </span>
             <span className="text-[10px] text-muted-fg hidden sm:inline border-l border-borderc/80 pl-1.5 font-normal">
-              {theme === 'green' ? '#00FF41' : '#1C6DFD'}
+              {theme === 'green' ? '#4ade80' : '#4d8dff'}
             </span>
           </button>
 
           {/* Join CTA */}
           <button
+            data-magnetic
             onClick={onJoinClick}
             className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 font-mono text-xs bg-primary/10 text-primary border border-primary/40 hover:bg-primary/20 transition-colors rounded-sm cursor-pointer font-bold"
           >
@@ -203,7 +204,7 @@ export default function NavBar({ theme, onThemeToggle, onJoinClick, onOpenSearch
                         className="text-muted-fg hover:text-primary flex items-center gap-2 py-1"
                         onClick={() => setMenuOpen(false)}
                       >
-                        <span className="text-muted-fg/60">/</span> {item.label}
+                        <span className="text-muted-fg/80">/</span> {item.label}
                       </a>
                     )}
                   </li>
@@ -240,8 +241,8 @@ export default function NavBar({ theme, onThemeToggle, onJoinClick, onOpenSearch
                     <span
                       className="w-2.5 h-2.5 rounded-full"
                       style={{
-                        backgroundColor: theme === 'green' ? '#00ff41' : '#1C6DFD',
-                        boxShadow: theme === 'green' ? '0 0 8px #00ff41' : '0 0 8px #1C6DFD',
+                        backgroundColor: theme === 'green' ? '#4ade80' : '#4d8dff',
+                        boxShadow: theme === 'green' ? '0 0 8px #4ade80' : '0 0 8px #4d8dff',
                       }}
                     />
                     <span>Active Theme: <strong className="uppercase text-primary">{theme}</strong></span>

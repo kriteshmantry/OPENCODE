@@ -86,7 +86,7 @@ export default function LoadingScreen({ onComplete }: Props) {
       onClick={onComplete}
       className="fixed inset-0 z-[100] bg-bg flex flex-col items-center justify-center p-4 font-mono select-none cursor-pointer"
       style={{
-        backgroundImage: 'radial-gradient(ellipse 70% 50% at 50% 50%, rgba(0,255,65,0.08), transparent 80%)',
+        backgroundImage: 'radial-gradient(ellipse 70% 50% at 50% 50%, rgba(var(--primary-rgb),0.08), transparent 80%)',
       }}
     >
       {/* Terminal Window */}

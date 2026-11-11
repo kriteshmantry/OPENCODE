@@ -85,7 +85,7 @@ export default function CommandPalette({
       id: 'act-theme',
       title: `Switch Theme (${currentTheme === 'blue' ? 'Cobalt Blue → Matrix Green' : 'Matrix Green → Cobalt Blue'})`,
       category: 'Actions',
-      subtitle: `Switch color scheme between Matrix Green (#00ff41) and Cobalt Blue (#1C6DFD) [Active: ${currentTheme.toUpperCase()}]`,
+      subtitle: `Switch color scheme between Matrix Green (#4ade80) and Cobalt Blue (#4d8dff) [Active: ${currentTheme.toUpperCase()}]`,
       shortcut: 'Theme',
       action: () => {
         onToggleTheme()

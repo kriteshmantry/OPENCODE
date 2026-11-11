@@ -29,7 +29,7 @@ export const MatrixCodeRain = ({
   fontSize = 15,
   speed = 0.6,
   density = 1.2,
-  textColor = "#00FF41",
+  textColor = "#4ade80",
   className = "",
   style,
 }: MatrixCodeRainProps = {}) => {

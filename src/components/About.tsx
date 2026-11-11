@@ -201,7 +201,7 @@ function Word({
   emphasis: boolean
   still: boolean
 }) {
-  const opacity = useTransform(progress, range, [0.12, 1])
+  const opacity = useTransform(progress, range, [0.2, 1])
   return (
     <motion.span
       style={{ opacity: still ? 1 : opacity }}

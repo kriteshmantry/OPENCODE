@@ -139,7 +139,7 @@ export default function Footer(props: Props) {
       <div className="relative border-t border-borderc">
         <div className="max-w-6xl mx-auto px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-3 text-[11px] text-muted-fg">
           <span>
-            © {year} OpenCode — National Institute of Technology, Rourkela. <span className="text-fg/70">MIT licensed.</span>
+            © {year} OpenCode — National Institute of Technology, Rourkela. <span className="text-fg/80">MIT licensed.</span>
           </span>
           <div className="flex items-center gap-5">
             <span className="tracking-[0.3em] text-primary/70">-- EOF --</span>
@@ -148,7 +148,7 @@ export default function Footer(props: Props) {
               className="group flex items-center gap-2 px-3 py-1.5 border border-borderc hover:border-primary hover:text-primary transition-colors"
             >
               <span className="inline-block transition-transform duration-300 group-hover:-translate-y-0.5">↑</span>
-              gg <span className="text-muted-fg/60">(back to top)</span>
+              gg <span className="text-muted-fg/80">(back to top)</span>
             </a>
           </div>
         </div>
@@ -167,8 +167,8 @@ function ListingRow({
   const inner = (
     <>
       <span className="absolute inset-0 bg-primary/[0.07] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
-      <span className="relative hidden sm:inline text-muted-fg/50 w-[86px] shrink-0">{row.perm}</span>
-      <span className="relative text-muted-fg/50 w-9 shrink-0 text-right">{row.size}</span>
+      <span className="relative hidden sm:inline text-muted-fg/80 w-[86px] shrink-0">{row.perm}</span>
+      <span className="relative text-muted-fg/80 w-9 shrink-0 text-right">{row.size}</span>
       <span className="relative flex-1 truncate text-fg/85 group-hover:text-primary group-hover:translate-x-1 transition-[color,transform] duration-300">
         {row.name}
       </span>

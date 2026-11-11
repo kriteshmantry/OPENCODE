@@ -456,7 +456,7 @@ function CardBack({ person, tone }: { person: Person; tone: Tone }) {
         </div>
         <div>
           <div className="text-[10px] text-muted-fg tracking-widest mb-0.5">KEY FINGERPRINT</div>
-          <div className="text-[10px] text-fg/70 leading-relaxed">{fp.join(' ')}</div>
+          <div className="text-[10px] text-fg/80 leading-relaxed">{fp.join(' ')}</div>
         </div>
       </div>
 

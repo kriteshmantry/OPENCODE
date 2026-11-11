@@ -214,9 +214,9 @@ export default function Hero({ onJoinClick, theme = 'green', ready = true }: Her
 
       {/* ── Code wall: dim everywhere, lit where the pointer looks ── */}
       <div className="absolute inset-0 pointer-events-none select-none" aria-hidden="true">
-        <CodeLayer className="text-muted-fg/35" />
+        <CodeLayer className="text-fg/[0.09]" />
         <div className="absolute inset-0 hero-spotlight">
-          <CodeLayer className="text-primary/70" />
+          <CodeLayer className="text-fg/70" />
         </div>
         <div
           className="absolute inset-0"
@@ -258,7 +258,7 @@ export default function Hero({ onJoinClick, theme = 'green', ready = true }: Her
         {/* Line-number gutter */}
         <div
           ref={gutterRef}
-          className="hidden sm:block absolute top-0 bottom-0 left-0 w-12 border-r border-borderc bg-bg/60 font-mono text-[11px] text-muted-fg/50 text-right pr-3 overflow-hidden select-none"
+          className="hidden sm:block absolute top-0 bottom-0 left-0 w-12 border-r border-borderc bg-bg/60 font-mono text-[11px] text-muted-fg/80 text-right pr-3 overflow-hidden select-none"
           aria-hidden="true"
         >
           {Array.from({ length: 60 }, (_, i) => (
@@ -309,13 +309,13 @@ export default function Hero({ onJoinClick, theme = 'green', ready = true }: Her
                   run={opened}
                   delay={150}
                   className="text-transparent cursor-default"
-                  style={{ WebkitTextStroke: `clamp(1px, 0.25vw, 2.5px) var(--primary)` }}
+                  style={{ WebkitTextStroke: `clamp(1px, 0.25vw, 2.5px) var(--fg)` }}
                 />
                 <ScrambleWord
                   text="CODE"
                   run={opened}
                   delay={350}
-                  className={`text-primary cursor-default ${settled ? 'glow-text' : ''}`}
+                  className={`cursor-default ${settled ? 'shine-text' : 'text-primary'}`}
                 />
               </motion.span>
             )}
@@ -359,35 +359,39 @@ export default function Hero({ onJoinClick, theme = 'green', ready = true }: Her
             </motion.p>
 
             <motion.div variants={RISE} className="flex flex-col sm:flex-row items-center gap-3">
+              <span data-magnetic className="inline-block">
               <ShinyButton
                 label="JOIN OPENCODE"
                 onClick={onJoinClick}
-                accentColor={isBlue ? '#1C6DFD' : '#00ff41'}
-                accentSoftColor={isBlue ? '#93c5fd' : '#80ff9f'}
-                fillColor={isBlue ? '#051026' : '#041207'}
-                labelColor={isBlue ? '#1C6DFD' : '#00ff41'}
+                accentColor={isBlue ? '#4d8dff' : '#4ade80'}
+                accentSoftColor={isBlue ? '#93c5fd' : '#86efac'}
+                fillColor={isBlue ? '#0a1426' : '#08130d'}
+                labelColor={isBlue ? '#4d8dff' : '#4ade80'}
                 cornerRadius={0}
                 sweepDuration={2.6}
                 arcWidth={7}
                 className={`!py-3.5 !px-8 font-mono text-sm font-bold transition-shadow cursor-pointer select-none ${
                   isBlue
-                    ? 'shadow-[0_0_20px_rgba(28,109,253,0.3)] hover:shadow-[0_0_35px_rgba(28,109,253,0.55)]'
-                    : 'shadow-[0_0_20px_rgba(0,255,65,0.22)] hover:shadow-[0_0_35px_rgba(0,255,65,0.45)]'
+                    ? 'shadow-[0_0_20px_rgba(77,141,255,0.3)] hover:shadow-[0_0_35px_rgba(77,141,255,0.55)]'
+                    : 'shadow-[0_0_20px_rgba(var(--primary-rgb),0.22)] hover:shadow-[0_0_35px_rgba(var(--primary-rgb),0.45)]'
                 }`}
               />
+              </span>
               <a
+                data-magnetic
                 href="#domains"
-                className="group relative overflow-hidden px-6 py-3.5 font-mono text-sm font-bold border border-primary/50 text-primary hover:text-bg transition-colors duration-300 flex items-center gap-2"
+                className="group relative overflow-hidden px-6 py-3.5 font-mono text-sm font-bold border border-fg/30 text-fg hover:text-bg transition-colors duration-300 flex items-center gap-2"
               >
-                <span className="absolute inset-0 bg-primary origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
+                <span className="absolute inset-0 bg-fg origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
                 <span className="relative opacity-70">&gt;</span>
                 <span className="relative">explore domains</span>
               </a>
               <Link
+                data-magnetic
                 to="/github"
-                className="group relative overflow-hidden px-6 py-3.5 font-mono text-sm font-bold border border-borderc text-fg hover:border-primary/50 hover:text-bg transition-colors duration-300 flex items-center gap-2"
+                className="group relative overflow-hidden px-6 py-3.5 font-mono text-sm font-bold border border-borderc text-fg hover:border-fg/60 hover:text-bg transition-colors duration-300 flex items-center gap-2"
               >
-                <span className="absolute inset-0 bg-primary origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
+                <span className="absolute inset-0 bg-fg origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
                 <span className="relative"><GithubIcon /></span>
                 <span className="relative">git clone opencode</span>
               </Link>
@@ -402,18 +406,22 @@ export default function Hero({ onJoinClick, theme = 'green', ready = true }: Her
           {[...TICKER, ...TICKER].map((t, i) => (
             <span key={i} className="flex items-center">
               <span className={i % 3 === 0 ? 'text-fg' : undefined}>{t}</span>
-              <span className="mx-6 text-primary">◆</span>
+              <span className="mx-6 text-primary/60">◆</span>
             </span>
           ))}
         </div>
       </div>
 
       {/* ── Status bar ── */}
-      <div className="relative z-10 h-7 flex items-center justify-between bg-primary text-bg font-mono text-[11px] font-bold px-3">
+      <div className="relative z-10 h-7 flex items-center justify-between bg-card border-t border-borderc text-muted-fg font-mono text-[11px] px-3">
         <div className="flex items-center gap-4">
-          <span>⎇ main</span>
-          <span className="hidden sm:inline">✓ 0 problems</span>
-          <span className="hidden md:inline">● OPEN SOURCE</span>
+          <span className="text-fg">⎇ main</span>
+          <span className="hidden sm:inline">
+            <span className="text-primary">✓</span> 0 problems
+          </span>
+          <span className="hidden md:inline-flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 bg-primary cursor-blink" /> OPEN SOURCE
+          </span>
         </div>
         <div className="flex items-center gap-4">
           <span ref={lnColRef} className="tabular-nums">Ln 1, Col 1</span>

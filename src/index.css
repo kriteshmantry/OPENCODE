@@ -30,31 +30,32 @@
 [data-theme='green'],
 .theme-green {
   color-scheme: dark;
-  --bg: #080c0d;
-  --fg: #c8d8d0;
-  --primary: #00ff41;
-  --primary-rgb: 0, 255, 65;
-  --accent: #00d4ff;
-  --warning: #ff6b35;
-  --card: #0d1618;
-  --border: rgba(0, 255, 65, 0.12);
-  --muted: #132020;
-  --muted-fg: #5a7870;
+  /* Neutral ink base: green is an accent, not the atmosphere */
+  --bg: #07090a;
+  --fg: #eef2f0;
+  --primary: #4ade80;
+  --primary-rgb: 74, 222, 128;
+  --accent: #38d6f5;
+  --warning: #fb923c;
+  --card: #0f1213;
+  --border: rgba(255, 255, 255, 0.1);
+  --muted: #171b1d;
+  --muted-fg: #a4aeab;
 }
 
 [data-theme='blue'],
 .theme-blue {
   color-scheme: dark;
-  --bg: #050a14;
-  --fg: #d2e2f8;
-  --primary: #1C6DFD;
-  --primary-rgb: 28, 109, 253;
-  --accent: #38bdf8;
-  --warning: #f97316;
-  --card: #091222;
-  --border: rgba(28, 109, 253, 0.18);
-  --muted: #0d192f;
-  --muted-fg: #6485b5;
+  --bg: #06080d;
+  --fg: #eef2f8;
+  --primary: #4d8dff;
+  --primary-rgb: 77, 141, 255;
+  --accent: #38d6f5;
+  --warning: #fb923c;
+  --card: #0e121a;
+  --border: rgba(255, 255, 255, 0.1);
+  --muted: #161b25;
+  --muted-fg: #a3adbf;
 }
 
 html {
@@ -135,8 +136,8 @@ body {
 }
 
 @keyframes glow-pulse {
-  0%, 100% { text-shadow: 0 0 10px var(--primary), 0 0 20px rgba(var(--primary-rgb, 0, 255, 65), 0.3); }
-  50% { text-shadow: 0 0 4px var(--primary); }
+  0%, 100% { text-shadow: 0 0 18px rgba(var(--primary-rgb, 74, 222, 128), 0.35); }
+  50% { text-shadow: 0 0 8px rgba(var(--primary-rgb, 74, 222, 128), 0.2); }
 }
 
 .glow-text {
@@ -154,8 +155,8 @@ body {
 
 .grid-bg {
   background-image:
-    linear-gradient(rgba(var(--primary-rgb, 0, 255, 65), 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(var(--primary-rgb, 0, 255, 65), 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
   background-size: 44px 44px;
 }
 
@@ -274,4 +275,55 @@ body {
   * {
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ── Pointer spotlight on cards (see components/fx/PointerEffects) ──
+   Any element holding CornerBrackets is a card: it gets a soft light that
+   follows the pointer and a border that lights up nearest the pointer. */
+:where(:has(> span > .lock-corner))::before,
+:where(:has(> span > .lock-corner))::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+:where(:has(> span > .lock-corner))::before {
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.055), transparent 45%);
+}
+:where(:has(> span > .lock-corner))::after {
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--primary-rgb), 0.75), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+:where(:has(> span > .lock-corner)):hover::before,
+:where(:has(> span > .lock-corner)):hover::after {
+  opacity: 1;
+}
+
+/* Magnetic buttons: transform is driven by PointerEffects */
+[data-magnetic] {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+/* A band of light that sweeps across the brand word now and then */
+@keyframes shine-sweep {
+  0%, 70% { background-position: 150% 0; }
+  100% { background-position: -50% 0; }
+}
+.shine-text {
+  background-image: linear-gradient(105deg, var(--primary) 42%, #ffffff 50%, var(--primary) 58%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  animation: shine-sweep 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine-text { animation: none; background-position: 150% 0; }
+  [data-magnetic] { transition: none; }
 }

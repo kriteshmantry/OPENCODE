@@ -39,7 +39,7 @@ export default function Countdown({ date, time }: { date: string; time: string }
   if (diff <= 0) {
     return (
       <div className="font-mono text-[11px] text-muted-fg uppercase tracking-widest">
-        status: <span className="text-fg/70">underway or concluded</span>
+        status: <span className="text-fg/80">underway or concluded</span>
       </div>
     )
   }
