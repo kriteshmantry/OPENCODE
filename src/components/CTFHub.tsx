@@ -50,7 +50,7 @@ const CATEGORIES = [
   {
     name: 'Digital Forensics & OSINT',
     count: 22,
-    color: '#00ff41',
+    color: '#4ade80',
     desc: 'Memory dump extraction (Volatility), PCAP traffic reconstruction, steganography, satellite metadata.',
   },
   {

@@ -36,9 +36,9 @@ export default function Timeline() {
   }, [])
 
   const isBlue = activeTheme === 'blue'
-  const primaryColor = isBlue ? '#1C6DFD' : '#00ff41'
-  const accentColor = isBlue ? '#38bdf8' : '#00d4ff'
-  const softColor = isBlue ? '#93c5fd' : '#80ffea'
+  const primaryColor = isBlue ? '#4d8dff' : '#4ade80'
+  const accentColor = isBlue ? '#38bdf8' : '#38d6f5'
+  const softColor = isBlue ? '#93c5fd' : '#a5f3fc'
 
   const emittedOperators = [
     { char: '+', tx: -30, ty: -26, rot: -30, delay: '0s', dur: '1.4s', color: primaryColor, size: '15px' },
@@ -110,7 +110,7 @@ export default function Timeline() {
                 scrollTrigger: {
                   trigger: el,
                   start: 'top 60%',
-                  toggleActions: 'play none none reverse',
+                  toggleActions: 'play none none none',
                 },
               }
             )
@@ -122,22 +122,22 @@ export default function Timeline() {
               {
                 scale: 0.7,
                 backgroundColor: 'var(--bg)',
-                borderColor: 'rgba(0, 255, 65, 0.3)',
+                borderColor: 'rgba(var(--primary-rgb),0.3)',
                 boxShadow: 'none',
               },
               {
                 scale: 1.25,
-                backgroundColor: isBlue ? '#1C6DFD' : '#00ff41',
+                backgroundColor: isBlue ? '#4d8dff' : '#4ade80',
                 borderColor: '#ffffff',
                 boxShadow: isBlue
-                  ? '0 0 16px #1C6DFD, 0 0 32px rgba(28, 109, 253, 0.7)'
-                  : '0 0 16px #00ff41, 0 0 32px rgba(0, 255, 65, 0.7)',
+                  ? '0 0 16px #4d8dff, 0 0 32px rgba(77,141,255,0.7)'
+                  : '0 0 16px #4ade80, 0 0 32px rgba(var(--primary-rgb),0.7)',
                 duration: 0.9,
                 ease: 'back.out(2)',
                 scrollTrigger: {
                   trigger: el,
                   start: 'top 60%',
-                  toggleActions: 'play none none reverse',
+                  toggleActions: 'play none none none',
                 },
               }
             )
@@ -239,8 +239,8 @@ export default function Timeline() {
         fontSize={14}
         speed={0.5}
         density={1.2}
-        textColor={isBlue ? '#1C6DFD' : '#00FF41'}
-        className="absolute inset-0 w-full h-full pointer-events-none opacity-60 z-0"
+        textColor="#7d8a86"
+        className="absolute inset-0 w-full h-full pointer-events-none opacity-25 z-0"
       />
 
       {/* Subtle vignette overlay */}
@@ -278,13 +278,13 @@ export default function Timeline() {
             style={{
               height: '0%',
               background: isBlue
-                ? 'repeating-linear-gradient(to bottom, #1C6DFD 0%, #ffffff 15%, #38bdf8 30%, #1C6DFD 50%, #ffffff 65%, #93c5fd 85%, #1C6DFD 100%)'
-                : 'repeating-linear-gradient(to bottom, #00ff41 0%, #ffffff 15%, #00d4ff 30%, #00ff41 50%, #ffffff 65%, #80ffea 85%, #00ff41 100%)',
+                ? 'repeating-linear-gradient(to bottom, #4d8dff 0%, #ffffff 15%, #38bdf8 30%, #4d8dff 50%, #ffffff 65%, #93c5fd 85%, #4d8dff 100%)'
+                : 'repeating-linear-gradient(to bottom, #4ade80 0%, #ffffff 15%, #38d6f5 30%, #4ade80 50%, #ffffff 65%, #a5f3fc 85%, #4ade80 100%)',
               backgroundSize: '100% 400px',
               animation: 'line-energy-flow 2.2s linear infinite',
               boxShadow: isBlue
-                ? '0 0 12px rgba(28, 109, 253, 0.8), 0 0 24px rgba(56, 189, 248, 0.6)'
-                : '0 0 12px rgba(0, 255, 65, 0.8), 0 0 24px rgba(0, 212, 255, 0.6)',
+                ? '0 0 12px rgba(77,141,255,0.8), 0 0 24px rgba(56, 189, 248, 0.6)'
+                : '0 0 12px rgba(var(--primary-rgb),0.8), 0 0 24px rgba(0, 212, 255, 0.6)',
             }}
             aria-hidden="true"
           >

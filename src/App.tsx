@@ -18,6 +18,7 @@ import LoadingScreen from './components/LoadingScreen'
 import GithubPage from './pages/GithubPage'
 import ScrollProgress from './components/fx/ScrollProgress'
 import RouteTransition from './components/fx/RouteTransition'
+import PointerEffects from './components/fx/PointerEffects'
 
 function ScrollToTop({ lenis }: { lenis: React.RefObject<Lenis | null> }) {
   const { pathname, hash } = useLocation()
@@ -187,6 +188,7 @@ export default function App() {
       <ScrollToTop lenis={lenisRef} />
       <ScrollProgress />
       <RouteTransition />
+      <PointerEffects />
 
       <NavBar
         theme={theme}

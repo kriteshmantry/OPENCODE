@@ -151,7 +151,7 @@ function ProjectCard({ project }: { project: Project }) {
         <div className="flex items-center gap-1.5 flex-shrink-0 ml-2">
           <span
             className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-            style={{ background: project.langColor || '#00ff41' }}
+            style={{ background: project.langColor || '#4ade80' }}
           />
           <span className="font-mono text-xs text-muted-fg">{project.lang}</span>
         </div>

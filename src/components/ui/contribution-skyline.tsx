@@ -309,7 +309,7 @@ const CubeIcon = () => (
   </svg>
 )
 
-const MUTED = "var(--color-muted-foreground, #737373)"
+const MUTED = "var(--color-muted-fg, #a4aeab)"
 
 function Stat({
   label,
@@ -1103,7 +1103,7 @@ export default function ContributionSkyline({
       className={"relative w-full rounded-xl border p-4 font-mono sm:p-5 " + className}
       style={{
         background: "var(--color-background, #0a1113)",
-        color: "var(--color-foreground, #00ff41)",
+        color: "var(--color-foreground, #4ade80)",
         borderColor: "var(--color-border, #1f2f33)",
       }}
     >
@@ -1126,7 +1126,7 @@ export default function ContributionSkyline({
               aria-hidden="true"
               className="absolute top-0.5 bottom-0.5 left-0.5 w-8 rounded transition-transform duration-500 motion-reduce:transition-none"
               style={{
-                background: "var(--color-primary, #00ff41)",
+                background: "var(--color-primary, #4ade80)",
                 opacity: 0.25,
                 transform: is3d ? "translateX(100%)" : "translateX(0)",
                 transitionTimingFunction: ease,
@@ -1142,8 +1142,8 @@ export default function ContributionSkyline({
                 onClick={() => setView(v)}
                 className="relative z-10 grid h-7 w-8 cursor-pointer place-items-center rounded border-0 bg-transparent p-0 transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
                 style={{
-                  color: view === v ? "#00ff41" : MUTED,
-                  outlineColor: "#00ff41",
+                  color: view === v ? "#4ade80" : MUTED,
+                  outlineColor: "#4ade80",
                 }}
               >
                 {v === "2d" ? <GridIcon /> : <CubeIcon />}
@@ -1158,7 +1158,7 @@ export default function ContributionSkyline({
           <div
             ref={stageRef}
             className="relative w-full overflow-hidden rounded-md outline-offset-4 has-[:focus-visible]:outline-2"
-            style={{ height: 150, outlineColor: "var(--color-primary, #00ff41)" }}
+            style={{ height: 150, outlineColor: "var(--color-primary, #4ade80)" }}
           >
             <canvas
               ref={canvasRef}
@@ -1210,7 +1210,7 @@ export default function ContributionSkyline({
               style={{
                 opacity: active >= 0 ? 1 : 0,
                 background: "rgba(10, 17, 19, 0.95)",
-                color: "#00ff41",
+                color: "#4ade80",
               }}
             >
               {active >= 0 ? describe(active) : ""}
@@ -1251,7 +1251,7 @@ export default function ContributionSkyline({
                   className="h-2.5 w-2.5 rounded-xs border-0 p-0 transition-transform hover:scale-125 focus-visible:outline-1 cursor-pointer"
                   style={{
                     backgroundColor: color,
-                    outlineColor: "#00ff41",
+                    outlineColor: "#4ade80",
                   }}
                 />
               ))}

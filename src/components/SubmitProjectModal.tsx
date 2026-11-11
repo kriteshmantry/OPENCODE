@@ -58,7 +58,7 @@ export default function SubmitProjectModal({ isOpen, onClose, onProjectAdded }: 
         tags: parsedTags,
         stars: Number(stars) || 0,
         lang: lang,
-        langColor: POPULAR_LANGS[lang] || '#00ff41',
+        langColor: POPULAR_LANGS[lang] || '#4ade80',
         url: url.trim(),
       })
 

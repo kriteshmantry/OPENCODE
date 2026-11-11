@@ -132,17 +132,17 @@ export default function EventsPage() {
 
                 <div className="grid grid-cols-2 gap-2 text-xs font-mono text-muted-fg">
                   <div>
-                    <span className="text-fg/60 block">DATE</span>
+                    <span className="text-fg/80 block">DATE</span>
                     <span className="text-fg font-medium">{event.date}</span>
                   </div>
                   <div>
-                    <span className="text-fg/60 block">TIME</span>
+                    <span className="text-fg/80 block">TIME</span>
                     <span className="text-fg font-medium">{event.time}</span>
                   </div>
                 </div>
 
                 <div className="text-xs font-mono text-muted-fg">
-                  <span className="text-fg/60 block">LOCATION</span>
+                  <span className="text-fg/80 block">LOCATION</span>
                   <span className="text-fg">{event.location}</span>
                 </div>
 

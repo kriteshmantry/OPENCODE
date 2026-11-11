@@ -264,22 +264,24 @@ export default function DomainsPage({ onJoinClick, theme = 'green' }: DomainsPag
             Ready to dive deep into a specialization track at NIT Rourkela?
           </p>
           <div className="flex justify-center">
+            <span data-magnetic className="inline-block">
             <ShinyButton
               label="JOIN OPENCODE"
               onClick={onJoinClick}
-              accentColor={theme === 'blue' ? '#1C6DFD' : '#00ff41'}
-              accentSoftColor={theme === 'blue' ? '#93c5fd' : '#80ff9f'}
-              fillColor={theme === 'blue' ? '#051026' : '#041207'}
-              labelColor={theme === 'blue' ? '#1C6DFD' : '#00ff41'}
+              accentColor={theme === 'blue' ? '#4d8dff' : '#4ade80'}
+              accentSoftColor={theme === 'blue' ? '#93c5fd' : '#86efac'}
+              fillColor={theme === 'blue' ? '#0a1426' : '#08130d'}
+              labelColor={theme === 'blue' ? '#4d8dff' : '#4ade80'}
               cornerRadius={0}
               sweepDuration={2.6}
               arcWidth={7}
               className={`!py-3.5 !px-8 font-mono text-sm font-bold transition-shadow cursor-pointer ${
                 theme === 'blue'
-                  ? 'shadow-[0_0_20px_rgba(28,109,253,0.3)] hover:shadow-[0_0_35px_rgba(28,109,253,0.55)]'
-                  : 'shadow-[0_0_20px_rgba(0,255,65,0.22)] hover:shadow-[0_0_35px_rgba(0,255,65,0.45)]'
+                  ? 'shadow-[0_0_20px_rgba(77,141,255,0.3)] hover:shadow-[0_0_35px_rgba(77,141,255,0.55)]'
+                  : 'shadow-[0_0_20px_rgba(var(--primary-rgb),0.22)] hover:shadow-[0_0_35px_rgba(var(--primary-rgb),0.45)]'
               }`}
             />
+            </span>
           </div>
         </div>
       </div>
