@@ -1,10 +1,11 @@
 {
-  "description": "Engage with a vibrant community platform featuring interactive storytelling, project showcases, and events, all designed with a sleek, hacker-inspired interface.",
+  "description": "OpenCode is the open source and cybersecurity club of NIT Rourkela. We read the source, write the patch, and break it before anyone else does.",
   "robots": {
     "index": false
   },
   "accessibility": {
     "addBypassLinks": false,
     "ignoreReducedMotion": false
-  }
+  },
+  "title": "OpenCode, NIT Rourkela"
 }
