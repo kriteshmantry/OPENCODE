@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
+import { MASKS, type Mask } from '../theme'
 
 export interface PaletteItem {
   id: string
@@ -19,7 +20,7 @@ interface Props {
   onOpenTerminal: () => void
   onOpenSecurityModal: () => void
   onToggleTheme: () => void
-  currentTheme?: 'green' | 'blue'
+  currentTheme?: Mask
 }
 
 export default function CommandPalette({
@@ -30,7 +31,7 @@ export default function CommandPalette({
   onOpenTerminal,
   onOpenSecurityModal,
   onToggleTheme,
-  currentTheme = 'green',
+  currentTheme = 'purple',
 }: Props) {
   const [query, setQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
@@ -83,9 +84,9 @@ export default function CommandPalette({
     },
     {
       id: 'act-theme',
-      title: `Switch Theme (${currentTheme === 'blue' ? 'Cobalt Blue → Matrix Green' : 'Matrix Green → Cobalt Blue'})`,
+      title: `Switch to the ${currentTheme === 'purple' ? 'black' : 'purple'} solder mask`,
       category: 'Actions',
-      subtitle: `Switch color scheme between Matrix Green (#4ade80) and Cobalt Blue (#4d8dff) [Active: ${currentTheme.toUpperCase()}]`,
+      subtitle: `The board is printed on ${MASKS[currentTheme].label.toLowerCase()} right now`,
       shortcut: 'Theme',
       action: () => {
         onToggleTheme()
