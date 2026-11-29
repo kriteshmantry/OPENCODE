@@ -1,10 +1,8 @@
-import { useState } from 'react'
-import { motion, type Variants } from 'framer-motion'
-import DecryptText from '../components/DecryptText'
+import { useEffect, useState } from 'react'
 import EventRegisterModal, { type EventItem } from '../components/EventRegisterModal'
-import { Link } from 'react-router-dom'
-import Countdown from '../components/fx/Countdown'
-import CornerBrackets from '../components/fx/CornerBrackets'
+import PageHeader from '../components/board/PageHeader'
+import SevenSeg from '../components/board/SevenSeg'
+import { parseEventWindow } from '../lib/eventTime'
 
 const EVENTS: EventItem[] = [
   {
@@ -42,141 +40,121 @@ const EVENTS: EventItem[] = [
   },
 ]
 
-const TYPE_COLORS: Record<string, string> = {
-  Workshop: 'text-accent border-accent/30 bg-accent/10',
-  Hackathon: 'text-warning border-warning/30 bg-warning/10',
-  Talk: 'text-muted-fg border-borderc bg-muted/30',
+// The LED colour of each kind of event
+const KIND: Record<string, string> = {
+  Workshop: 'var(--primary)',
+  Hackathon: 'var(--accent)',
+  Talk: 'var(--fg)',
 }
 
-const container: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.12 } },
-}
-// Each briefing unfolds top-down, like a classified dossier being printed
-const item: Variants = {
-  hidden: { opacity: 0, clipPath: 'inset(0% 0% 100% 0%)' },
-  show: {
-    opacity: 1,
-    clipPath: 'inset(0% 0% 0% 0%)',
-    transition: { duration: 0.7, ease: [0.7, 0, 0.2, 1] },
-  },
+const pad2 = (n: number) => String(n).padStart(2, '0')
+
+function status(item: EventItem, now: number) {
+  const w = parseEventWindow(item.date, item.time)
+  if (!w) return { state: 'unknown' as const, text: '' }
+  if (now > w.end.getTime()) return { state: 'past' as const, text: 'Concluded' }
+  if (now >= w.start.getTime()) return { state: 'live' as const, text: 'Live now' }
+  const mins = Math.floor((w.start.getTime() - now) / 60000)
+  const d = Math.floor(mins / 1440)
+  const h = Math.floor((mins % 1440) / 60)
+  const m = mins % 60
+  return { state: 'soon' as const, text: d > 0 ? `Starts in ${d} d ${pad2(h)} h` : `Starts in ${h} h ${pad2(m)} min` }
 }
 
 export default function EventsPage() {
-  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null)
+  const [selected, setSelected] = useState<EventItem | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000)
+    return () => clearInterval(id)
+  }, [])
+
+  const rows = EVENTS.map(e => ({ e, s: status(e, now), w: parseEventWindow(e.date, e.time) }))
+  const upcoming = rows.filter(r => r.s.state === 'soon' || r.s.state === 'live').length
 
   return (
-    <div className="pt-24 pb-28 px-6 min-h-screen bg-bg">
-      <div className="max-w-6xl mx-auto">
-        {/* Breadcrumb */}
-        <div className="mb-4">
-          <Link to="/" className="font-mono text-xs text-muted-fg hover:text-primary transition-colors">
-            &larr; Return to Home
-          </Link>
-        </div>
-
-        <div className="mb-12 border-b border-borderc pb-10">
-          <p className="font-mono text-xs text-accent uppercase tracking-[0.2em] mb-3">
-            // NIT ROURKELA WORKSHOPS & HACKATHONS
+    <div className="max-w-7xl mx-auto px-5 md:px-8 pb-28">
+      <PageHeader
+        title="Upcoming operations."
+        intro="Hackathons, kernel workshops and tech talks organised by the OpenCode collective at NIT Rourkela."
+        aside={
+          <p className="text-muted-fg text-sm max-w-xs">
+            {upcoming > 0
+              ? `${upcoming} ${upcoming === 1 ? 'event is' : 'events are'} open for registration.`
+              : 'No events are open right now. Join the club to hear about the next one first.'}
           </p>
-          <DecryptText
-            text="Upcoming Operations."
-            tag="h1"
-            className="font-mono text-4xl md:text-5xl lg:text-6xl font-black text-fg tracking-tight"
-            delay={80}
-          />
-          <p className="font-mono text-muted-fg text-sm mt-3 max-w-2xl leading-relaxed">
-            Hackathons, kernel workshops, and tech talks organized by the OpenCode collective at NIT Rourkela.
-          </p>
-        </div>
+        }
+      />
 
-        {/* Events Grid */}
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate="show"
-          className="grid md:grid-cols-2 gap-6"
-        >
-          {EVENTS.map(event => (
-            <motion.div
-              key={event.id}
-              variants={item}
-              className="relative bg-card border border-borderc hover:border-primary/50 transition-colors p-6 flex flex-col justify-between group"
-            >
-              <CornerBrackets />
+      <ol className="mt-4">
+        {rows.map(({ e, s, w }) => {
+          const open = s.state === 'soon' || s.state === 'live'
+          const dateText = w ? `${pad2(w.start.getDate())}.${pad2(w.start.getMonth() + 1)}` : '--.--'
+          return (
+            <li key={e.id} className="group grid lg:grid-cols-[17rem_1fr_auto] gap-6 lg:gap-10 py-10 border-b border-borderc">
+              {/* Date on a seven-segment display */}
               <div>
-                <div className="flex items-center justify-between gap-3 mb-4">
-                  <span
-                    className={`font-mono text-xs px-2.5 py-0.5 rounded border uppercase tracking-widest ${
-                      TYPE_COLORS[event.type]
-                    }`}
-                  >
-                    {event.type}
-                  </span>
-                  {event.badge && (
-                    <span className="font-mono text-xs text-primary flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 bg-primary animate-pulse" />
-                      {event.badge}
-                    </span>
-                  )}
-                </div>
-
-                <h3 className="font-mono text-xl font-bold text-fg mb-3 group-hover:text-primary transition-colors">
-                  {event.title}
-                </h3>
-                <p className="text-sm text-muted-fg leading-relaxed mb-6">{event.desc}</p>
-              </div>
-
-              <div className="border-t border-borderc/60 pt-4 space-y-3">
-                <Countdown date={event.date} time={event.time} />
-
-                <div className="grid grid-cols-2 gap-2 text-xs font-mono text-muted-fg">
-                  <div>
-                    <span className="text-fg/80 block">DATE</span>
-                    <span className="text-fg font-medium">{event.date}</span>
-                  </div>
-                  <div>
-                    <span className="text-fg/80 block">TIME</span>
-                    <span className="text-fg font-medium">{event.time}</span>
-                  </div>
-                </div>
-
-                <div className="text-xs font-mono text-muted-fg">
-                  <span className="text-fg/80 block">LOCATION</span>
-                  <span className="text-fg">{event.location}</span>
-                </div>
-
-                {event.prize && (
-                  <div className="text-xs font-mono text-primary font-semibold">
-                    🎁 {event.prize}
-                  </div>
-                )}
-
-                <button
-                  onClick={() => setSelectedEvent(event)}
-                  className="group/btn relative overflow-hidden w-full mt-2 py-2.5 px-4 font-mono text-xs bg-primary/10 border border-primary/30 text-primary hover:text-bg font-bold transition-colors duration-300 cursor-pointer"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-primary origin-left scale-x-0 group-hover/btn:scale-x-100 transition-transform duration-300 ease-out"
+                <div className="border border-borderc p-4 text-fg" style={{ background: 'var(--epoxy)' }}>
+                  <SevenSeg
+                    text={dateText}
+                    color={open ? KIND[e.type] ?? 'var(--primary)' : 'var(--muted-fg)'}
+                    className="w-full h-auto max-w-[15rem]"
+                    label={`Date: ${e.date}`}
                   />
-                  <span className="relative inline-flex items-center gap-2">
-                    Register for Operation
-                    <span className="transition-transform duration-300 group-hover/btn:translate-x-1">&rarr;</span>
-                  </span>
-                </button>
+                </div>
+                <p className="flex items-center gap-2 mt-3 text-sm">
+                  <span
+                    className={`w-2 h-2 ${s.state === 'live' ? 'cursor-blink' : ''}`}
+                    style={{ background: open ? 'var(--primary)' : 'var(--muted-fg)' }}
+                    aria-hidden="true"
+                  />
+                  <span className={open ? 'text-fg' : 'text-muted-fg'}>{s.text}</span>
+                </p>
               </div>
-            </motion.div>
-          ))}
-        </motion.div>
 
-        {/* Modal */}
-        <EventRegisterModal
-          isOpen={selectedEvent !== null}
-          event={selectedEvent}
-          onClose={() => setSelectedEvent(null)}
-        />
-      </div>
+              <div className="max-w-2xl">
+                <p className="flex items-center gap-2 text-sm text-muted-fg">
+                  <span className="w-2 h-2" style={{ background: KIND[e.type] ?? 'var(--fg)' }} aria-hidden="true" />
+                  {e.type}
+                  {open && e.badge && <span className="text-fg/80">, {e.badge.toLowerCase()}</span>}
+                </p>
+                <h2 className="wide font-bold text-2xl md:text-3xl leading-tight mt-2">{e.title}</h2>
+                <p className="text-fg/85 mt-3 leading-relaxed">{e.desc}</p>
+                <dl className="mt-5 grid sm:grid-cols-[6rem_1fr] gap-x-4 gap-y-1.5 text-sm">
+                  <dt className="text-muted-fg">When</dt>
+                  <dd>
+                    {e.date}, {e.time}
+                  </dd>
+                  <dt className="text-muted-fg">Where</dt>
+                  <dd>{e.location}</dd>
+                  {e.prize && (
+                    <>
+                      <dt className="text-muted-fg">Prizes</dt>
+                      <dd>{e.prize}</dd>
+                    </>
+                  )}
+                </dl>
+              </div>
+
+              <div className="lg:pt-8">
+                {open ? (
+                  <button
+                    onClick={() => setSelected(e)}
+                    className="h-12 px-6 bg-primary text-bg font-semibold hover:brightness-110 transition-[filter] cursor-pointer"
+                  >
+                    Register
+                  </button>
+                ) : (
+                  <span className="inline-flex h-12 px-6 items-center border border-borderc text-muted-fg">Registration closed</span>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+
+      <EventRegisterModal isOpen={selected !== null} event={selected} onClose={() => setSelected(null)} />
     </div>
   )
 }

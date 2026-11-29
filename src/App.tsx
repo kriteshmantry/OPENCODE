@@ -16,6 +16,7 @@ import SecurityPolicyModal from './components/SecurityPolicyModal'
 import SubmitProjectModal from './components/SubmitProjectModal'
 import LoadingScreen from './components/LoadingScreen'
 import GithubPage from './pages/GithubPage'
+import type { Mask } from './theme'
 import ScrollProgress from './components/fx/ScrollProgress'
 import RouteTransition from './components/fx/RouteTransition'
 import PointerEffects from './components/fx/PointerEffects'
@@ -46,12 +47,12 @@ const KONAMI = [
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true)
-  const [theme, setTheme] = useState<'green' | 'blue'>(() => {
+  const [theme, setTheme] = useState<Mask>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('opencode_theme')
-      if (saved === 'blue' || saved === 'green') return saved
+      // Older visits stored 'green' / 'blue'; anything unknown starts on purple
+      if (localStorage.getItem('opencode_theme') === 'black') return 'black'
     }
-    return 'green'
+    return 'purple'
   })
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [joinModalOpen, setJoinModalOpen] = useState(false)
@@ -125,12 +126,15 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem('opencode_theme', theme)
-    document.documentElement.setAttribute('data-theme', theme)
-    document.documentElement.className = theme === 'blue' ? 'theme-blue' : 'theme-green'
+    const root = document.documentElement
+    root.setAttribute('data-theme', theme)
+    // classList, not className: Lenis keeps its own class on <html>
+    root.classList.remove('theme-purple', 'theme-black', 'theme-green', 'theme-blue')
+    root.classList.add(`theme-${theme}`)
   }, [theme])
 
   const toggleTheme = useCallback(() => {
-    setTheme(t => (t === 'green' ? 'blue' : 'green'))
+    setTheme(t => (t === 'purple' ? 'black' : 'purple'))
   }, [])
 
   // Hidden CTF flag in console
@@ -199,8 +203,8 @@ export default function App() {
 
       <main>
         <Routes>
-          <Route path="/" element={<HomePage onJoinClick={() => setJoinModalOpen(true)} theme={theme} ready={!isLoading} />} />
-          <Route path="/domains" element={<DomainsPage onJoinClick={() => setJoinModalOpen(true)} theme={theme} />} />
+          <Route path="/" element={<HomePage onJoinClick={() => setJoinModalOpen(true)} ready={!isLoading} />} />
+          <Route path="/domains" element={<DomainsPage onJoinClick={() => setJoinModalOpen(true)} />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/team" element={<TeamPage onJoinClick={() => setJoinModalOpen(true)} />} />
           <Route path="/github" element={<GithubPage />} />
