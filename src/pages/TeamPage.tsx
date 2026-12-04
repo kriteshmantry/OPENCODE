@@ -122,7 +122,7 @@ function Footprint({ onJoinClick }: { onJoinClick?: () => void }) {
           <span className="block wide font-bold text-2xl">Your footprint</span>
           <span className="block text-sm text-muted-fg mt-1">DNP: do not populate, yet</span>
           <span className="block text-sm text-fg/85 mt-4 leading-relaxed">
-            Every lead here started as a member. Apply, pick a track, and put your name on the board.
+            Every lead here started as a member. Apply, pick a domain, and put your name on the board.
           </span>
         </p>
       </div>

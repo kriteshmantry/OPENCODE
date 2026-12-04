@@ -157,7 +157,7 @@ const Chip = forwardRef<SVGSVGElement, ChipProps>(function Chip({ open, powered,
           OPENCODE
         </text>
         <text x="200" y="222" textAnchor="middle" fill="var(--etch)" opacity="0.8" style={{ fontFamily: 'Martian Mono Variable', fontSize: 11 }}>
-          OSS/SEC-2627
+          OC-4C 2627
         </text>
         <text x="200" y="240" textAnchor="middle" fill="var(--etch)" opacity="0.65" style={{ fontFamily: 'Martian Mono Variable', fontSize: 9 }}>
           NIT ROURKELA IN
