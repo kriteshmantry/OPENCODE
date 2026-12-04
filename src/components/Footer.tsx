@@ -53,8 +53,8 @@ export default function Footer(props: Props) {
               Your first commit starts here.
             </h2>
             <p className="text-muted-fg mt-6 max-w-md leading-relaxed">
-              OpenCode is the official open source and cybersecurity club of the National Institute of Technology,
-              Rourkela. We build high-impact systems software and train CTF competitors.
+              OpenCode is the open-source tech club of the National Institute of Technology, Rourkela, with four
+              domains: AI/ML, cybersecurity, web development and open source.
             </p>
             <div className="flex flex-wrap gap-3 mt-8">
               <button

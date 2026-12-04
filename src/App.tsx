@@ -20,6 +20,7 @@ import type { Mask } from './theme'
 import ScrollProgress from './components/fx/ScrollProgress'
 import RouteTransition from './components/fx/RouteTransition'
 import PointerEffects from './components/fx/PointerEffects'
+import { setLenis } from './lib/scroll'
 
 function ScrollToTop({ lenis }: { lenis: React.RefObject<Lenis | null> }) {
   const { pathname, hash } = useLocation()
@@ -73,6 +74,7 @@ export default function App() {
       infinite: false,
     })
     lenisRef.current = lenis
+    setLenis(lenis)
 
     let rafId: number
     const raf = (time: number) => {
@@ -109,6 +111,7 @@ export default function App() {
       document.removeEventListener('click', handleAnchorClick)
       lenis.destroy()
       lenisRef.current = null
+      setLenis(null)
     }
   }, [])
 

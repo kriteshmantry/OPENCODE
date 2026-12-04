@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import CountUp from './fx/CountUp'
 import { DatasheetBlock, SectionTitle } from './board/Datasheet'
+import { DOMAINS, domainById, inlineName, type DomainId } from '../data/domains'
 
 const PRINCIPLES = [
   {
@@ -21,35 +22,23 @@ const PRINCIPLES = [
 // Electrical characteristics: the club's numbers, set as a datasheet table
 const CHARACTERISTICS = [
   { parameter: 'Members', symbol: 'N_MEM', value: 200, suffix: '+', unit: 'people' },
+  { parameter: 'Domains', symbol: 'N_CORE', value: 4, suffix: '', unit: 'cores', plain: true },
   { parameter: 'Open-source tools', symbol: 'N_TOOL', value: 12, suffix: '', unit: 'repositories' },
   { parameter: 'GitHub stars', symbol: 'S_GH', value: 4218, suffix: '', unit: 'stars' },
   { parameter: 'Upstream pull requests', symbol: 'PR_UP', value: 148, suffix: '', unit: 'pull requests' },
   { parameter: 'Founded', symbol: 't₀', value: 2019, suffix: '', unit: 'year', plain: true },
 ]
 
-const APPLICATIONS = ['NIT Rourkela', 'Kernel hacking', 'Reverse engineering', 'Distributed systems', 'Zero-knowledge proofs', 'FOSS tooling']
-
-type TrackId = 'sec' | 'oss'
-const TRACKS: Record<TrackId, { name: string; led: string; items: { t: string; d: string }[] }> = {
-  sec: {
-    name: 'Cybersecurity',
-    led: 'bg-accent',
-    items: [
-      { t: 'Binary pwn and RE', d: 'Heap allocators, ROP chains, ARM and x86 disassembly, and kernel-level vulnerabilities.' },
-      { t: 'CTF and wargames', d: 'PicoCTF, CSAW, DefCon Quals and NullCTF, across web, crypto, forensics and OSINT.' },
-      { t: 'Applied cryptography', d: 'Elliptic curves, lattice-based post-quantum schemes, SNARKs and multiparty computation.' },
-    ],
-  },
-  oss: {
-    name: 'Open source and systems',
-    led: 'bg-primary',
-    items: [
-      { t: 'Systems and kernel', d: 'Device drivers, async runtimes, memory-safe OS modules, and upstream patches to Linux and Rust.' },
-      { t: 'Developer tooling', d: 'VulnScan, BruteForge, NullTrace and other frameworks used by security practitioners.' },
-      { t: 'Distributed infrastructure', d: 'Resilient microservices, IPFS storage, container orchestration and WebAssembly runtimes.' },
-    ],
-  },
-}
+// What the club's work is used for, each lit in the colour of the domain it comes from
+const APPLICATIONS: [string, string][] = [
+  ['NIT Rourkela', 'var(--primary)'],
+  ['Machine learning', domainById('aiml')!.color],
+  ['Capture the flag', domainById('cyber')!.color],
+  ['Reverse engineering', domainById('cyber')!.color],
+  ['Web apps', domainById('web')!.color],
+  ['Kernel hacking', domainById('oss')!.color],
+  ['FOSS tooling', domainById('oss')!.color],
+]
 
 export default function About() {
   return (
@@ -113,9 +102,9 @@ export default function About() {
 
       <DatasheetBlock name="Applications">
         <ul className="flex flex-wrap gap-2.5">
-          {APPLICATIONS.map(a => (
+          {APPLICATIONS.map(([a, color]) => (
             <li key={a} className="flex items-center gap-2.5 h-10 pl-3 pr-4 border border-borderc bg-card text-fg/90">
-              <span className="w-2.5 h-2.5 bg-primary/90" aria-hidden="true" />
+              <span className="w-2.5 h-2.5" style={{ background: color }} aria-hidden="true" />
               {a}
             </li>
           ))}
@@ -123,10 +112,10 @@ export default function About() {
       </DatasheetBlock>
 
       <DatasheetBlock name="Block diagram" id="domains">
-        <SectionTitle>Two tracks. One unified craft.</SectionTitle>
+        <SectionTitle>Four domains, wired to one core.</SectionTitle>
         <p className="text-muted-fg mt-5 max-w-2xl leading-relaxed">
-          Every member specialises in offensive and defensive security, or in low-level systems and open-source
-          software. Point at a block to see what it covers.
+          Every member works in AI/ML, cybersecurity, web development or open source, and most end up crossing over.
+          Point at a block to see what it covers.
         </p>
         <BlockDiagram />
       </DatasheetBlock>
@@ -135,80 +124,92 @@ export default function About() {
 }
 
 /**
- * The two tracks wired to the club core. Pointing at a block selects it: its
- * bus to the core carries a signal and the description below updates.
+ * The four domains wired to the club core, laid out clockwise as on the chip:
+ * AI/ML and cybersecurity above, open source and web development below.
+ * Pointing at a block selects it: its bus to the core carries a signal and the
+ * description below updates.
  */
 function BlockDiagram() {
-  const [sel, setSel] = useState<{ track: TrackId; i: number }>({ track: 'sec', i: 0 })
-  const item = TRACKS[sel.track].items[sel.i]
-
-  const Track = ({ id }: { id: TrackId }) => (
-    <div className="border border-fg/30 bg-card p-4">
-      <p className="flex items-center gap-2 text-sm font-semibold mb-3">
-        <span className={`w-2 h-2 ${TRACKS[id].led}`} aria-hidden="true" />
-        {TRACKS[id].name}
-      </p>
-      <ul className="space-y-2">
-        {TRACKS[id].items.map((it, i) => {
-          const on = sel.track === id && sel.i === i
-          return (
-            <li key={it.t}>
-              <button
-                onMouseEnter={() => setSel({ track: id, i })}
-                onFocus={() => setSel({ track: id, i })}
-                onClick={() => setSel({ track: id, i })}
-                aria-pressed={on}
-                className={`w-full text-left px-3 py-2.5 border transition-colors cursor-pointer ${
-                  on ? 'border-primary bg-primary/10 text-fg' : 'border-borderc text-fg/85 hover:border-fg/40'
-                }`}
-              >
-                {it.t}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
-  )
-
-  const Bus = ({ id }: { id: TrackId }) => {
-    const live = sel.track === id
-    return (
-      <div className="hidden md:flex flex-col justify-center gap-1.5 w-14" aria-hidden="true">
-        {[0, 1, 2].map(n => (
-          <span
-            key={n}
-            className={`h-[2px] transition-colors ${live ? 'bg-primary bus-live' : 'bg-trace'}`}
-            style={live ? { animationDelay: `${n * 0.12}s`, animationDirection: id === 'sec' ? 'reverse' : 'normal' } : undefined}
-          />
-        ))}
-      </div>
-    )
+  const [sel, setSel] = useState<{ id: DomainId; i: number }>({ id: 'aiml', i: 0 })
+  const domain = domainById(sel.id)!
+  const item = domain.modules[sel.i]
+  // Grid placement on wide screens: two blocks either side of the core
+  const PLACE: Record<DomainId, { block: string; bus: string; dir: 'normal' | 'reverse' }> = {
+    aiml: { block: 'md:col-start-1 md:row-start-1', bus: 'md:col-start-2 md:row-start-1', dir: 'normal' },
+    oss: { block: 'md:col-start-1 md:row-start-2', bus: 'md:col-start-2 md:row-start-2', dir: 'normal' },
+    cyber: { block: 'md:col-start-5 md:row-start-1', bus: 'md:col-start-4 md:row-start-1', dir: 'reverse' },
+    web: { block: 'md:col-start-5 md:row-start-2', bus: 'md:col-start-4 md:row-start-2', dir: 'reverse' },
   }
 
   return (
     <div className="mt-10">
-      <div className="grid md:grid-cols-[1fr_auto_auto_auto_1fr] items-center gap-3 md:gap-0">
-        <Track id="sec" />
-        <Bus id="sec" />
-        <div className="border-2 border-primary px-5 py-6 text-center bg-bg">
+      <div className="grid gap-3 md:gap-y-4 md:gap-x-0 md:grid-cols-[1fr_3.5rem_auto_3.5rem_1fr] md:grid-rows-2 items-center">
+        <div className="border-2 border-primary px-5 py-6 text-center bg-bg md:col-start-3 md:row-start-1 md:row-span-2 md:self-center">
           <span className="block font-mono text-[11px] text-muted-fg">U1</span>
           <span className="block wide font-extrabold text-lg mt-1">OpenCode</span>
           <span className="block text-xs text-muted-fg mt-1">club core</span>
         </div>
-        <Bus id="oss" />
-        <Track id="oss" />
+        {DOMAINS.map(d => {
+          const live = sel.id === d.id
+          return [
+            <div key={d.id} className={`border border-fg/30 bg-card p-4 ${PLACE[d.id].block}`}>
+              <p className="flex items-center gap-2 text-sm font-semibold mb-3">
+                <span className="w-2 h-2" style={{ background: d.color }} aria-hidden="true" />
+                {d.name}
+                <span className="font-normal text-muted-fg">{d.core}</span>
+              </p>
+              <ul className="space-y-2">
+                {d.modules.map((m, i) => {
+                  const on = live && sel.i === i
+                  return (
+                    <li key={m.area}>
+                      <button
+                        onMouseEnter={() => setSel({ id: d.id, i })}
+                        onFocus={() => setSel({ id: d.id, i })}
+                        onClick={() => setSel({ id: d.id, i })}
+                        aria-pressed={on}
+                        className={`w-full text-left px-3 py-2.5 border transition-colors cursor-pointer ${
+                          on ? 'text-fg' : 'border-borderc text-fg/85 hover:border-fg/40'
+                        }`}
+                        style={on ? { borderColor: d.color, background: `color-mix(in srgb, ${d.color} 12%, transparent)` } : undefined}
+                      >
+                        {m.area}
+                      </button>
+                      {/* Narrow screens: the description opens under the item instead of below the diagram */}
+                      {on && (
+                        <div className="md:hidden px-3 pt-3 pb-1">
+                          <p className="font-semibold">{m.t}</p>
+                          <p className="text-sm text-muted-fg mt-1 leading-relaxed">{m.d}</p>
+                        </div>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>,
+            <div key={d.id + '-bus'} className={`hidden md:flex flex-col justify-center gap-1.5 ${PLACE[d.id].bus}`} aria-hidden="true">
+              {[0, 1, 2].map(n => (
+                <span
+                  key={n}
+                  className={`h-[2px] transition-colors ${live ? 'bus-live' : 'bg-trace'}`}
+                  style={live ? { backgroundColor: d.color, animationDelay: `${n * 0.12}s`, animationDirection: PLACE[d.id].dir } : undefined}
+                />
+              ))}
+            </div>,
+          ]
+        })}
       </div>
 
-      <div className="mt-6 border-l-2 border-primary pl-5 py-1 min-h-[5.5rem]" aria-live="polite">
-        <p className="wide font-bold text-xl">{item.t}</p>
+      <div className="hidden md:block mt-6 border-l-2 pl-5 py-1 min-h-[5.5rem]" style={{ borderColor: domain.color }} aria-live="polite">
+        <p className="text-sm text-muted-fg">{domain.name}</p>
+        <p className="wide font-bold text-xl mt-0.5">{item.t}</p>
         <p className="text-muted-fg mt-1.5 max-w-2xl leading-relaxed">{item.d}</p>
       </div>
       <Link
-        to="/domains"
+        to={`/domains?d=${domain.id}`}
         className="inline-flex mt-6 text-fg underline decoration-primary decoration-2 underline-offset-[6px] hover:text-primary transition-colors"
       >
-        See the 12-week roadmap for each track
+        See the 12-week {inlineName(domain)} roadmap
       </Link>
     </div>
   )

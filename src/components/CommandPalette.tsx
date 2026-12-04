@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { MASKS, type Mask } from '../theme'
+import { DOMAINS } from '../data/domains'
 
 export interface PaletteItem {
   id: string
@@ -108,12 +109,24 @@ export default function CommandPalette({
       id: 'nav-domains',
       title: 'Go to Specialization Domains Tab',
       category: 'Navigation',
-      subtitle: 'Cybersecurity and Systems & FOSS track roadmaps',
+      subtitle: 'AI/ML, cybersecurity, web development and open source roadmaps',
       action: () => {
         onClose()
         navigate('/domains')
       },
     },
+    ...DOMAINS.map(
+      (d): PaletteItem => ({
+        id: `domain-${d.id}`,
+        title: `${d.name} roadmap`,
+        category: 'Navigation',
+        subtitle: d.line,
+        action: () => {
+          onClose()
+          navigate(`/domains?d=${d.id}`)
+        },
+      }),
+    ),
     {
       id: 'nav-events',
       title: 'Go to Events & Workshops Tab',

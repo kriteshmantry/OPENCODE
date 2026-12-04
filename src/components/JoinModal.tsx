@@ -1,20 +1,15 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { submitApplication, isSupabaseConfigured } from '../lib/supabase'
+import { DOMAINS } from '../data/domains'
 
 interface Props {
   isOpen: boolean
   onClose: () => void
 }
 
-const ROLES = [
-  'Offensive Security & CTF',
-  'Reverse Engineering & Malware Analysis',
-  'Tooling & Open Source Systems',
-  'Cryptography & Privacy Engineering',
-  'Web & Cloud Infrastructure',
-  'Beginner / Student Cadet',
-]
+// One choice per domain, plus a way in for people who want to try them first
+const ROLES = [...DOMAINS.map(d => d.title), 'Not sure yet']
 
 const EXPERIENCE_LEVELS = [
   'Initiate (Beginner eager to learn)',

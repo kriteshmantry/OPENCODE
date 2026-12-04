@@ -67,7 +67,7 @@ Acknowledgments: https://opencode.nitrkl.ac.in/#hall-of-fame`
 
           <div className="space-y-6 text-muted-fg leading-relaxed">
             <p>
-              As the Open Source & Cybersecurity Club at NIT Rourkela, we take security vulnerabilities in our infrastructure and student-built tools with utmost seriousness.
+              As the open-source tech club of NIT Rourkela, we take security vulnerabilities in our infrastructure and student-built tools with utmost seriousness.
             </p>
 
             {/* Raw RFC 9116 view */}

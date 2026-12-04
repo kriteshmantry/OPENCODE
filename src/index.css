@@ -234,6 +234,31 @@ body,
   animation: flicker 4s linear infinite;
 }
 
+/* A line with a gold bead sliding down it: "keep scrolling" */
+@keyframes cue-run {
+  0% { transform: translateY(-4px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(26px); opacity: 0; }
+}
+.scroll-cue {
+  position: relative;
+  display: inline-block;
+  width: 2px;
+  height: 30px;
+  background: var(--trace);
+  overflow: hidden;
+}
+.scroll-cue::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 4px;
+  height: 8px;
+  background: var(--primary);
+  animation: cue-run 1.6s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
 /* Magnetic buttons: transform is driven by components/fx/PointerEffects */
 [data-magnetic] {
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -242,6 +267,7 @@ body,
 @media (prefers-reduced-motion: reduce) {
   .signal,
   .bus-live,
+  .scroll-cue::after,
   .cursor-blink,
   .flicker {
     animation: none !important;
