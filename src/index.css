@@ -238,6 +238,24 @@ body,
   animation: cue-run 1.6s cubic-bezier(0.5, 0, 0.5, 1) infinite;
 }
 
+/* Xori, the HackNITR robot: blinks now and then, antenna LED breathing */
+@keyframes xori-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+.xori-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xori-blink 3.6s ease-in-out infinite;
+}
+@keyframes xori-led {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.xori-led {
+  animation: xori-led 1.8s ease-in-out infinite;
+}
+
 /* Magnetic buttons: transform is driven by components/fx/PointerEffects */
 [data-magnetic] {
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -248,7 +266,9 @@ body,
   .bus-live,
   .scroll-cue::after,
   .cursor-blink,
-  .flicker {
+  .flicker,
+  .xori-eyes,
+  .xori-led {
     animation: none !important;
   }
   [data-magnetic] {
