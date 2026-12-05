@@ -29,30 +29,9 @@
   --radius-3xl: 2px;
 }
 
-/* ── Solder mask themes ─────────────────────────────────────────────
-   Purple is the open-hardware board colour; black is the matte variant.
-   Gold is the ENIG finish on pads, silkscreen is the printed ink. */
-:root,
-[data-theme='purple'],
-.theme-purple {
-  color-scheme: dark;
-  --bg: #221338;
-  --card: #2c1a49;
-  --muted: #372258;
-  --trace: #4d3378;
-  --border: rgba(244, 239, 228, 0.14);
-  --fg: #f4efe4;
-  --muted-fg: #c4b9d7;
-  --primary: #e9bc52;
-  --primary-rgb: 233, 188, 82;
-  --accent: #ff6a5c;
-  --warning: #ffa24a;
-  --epoxy: #17141d;
-  --etch: #9a93ab;
-}
-
-[data-theme='black'],
-.theme-black {
+/* ── Solder mask ────────────────────────────────────────────────────
+   Matte black board. Gold is the ENIG finish on pads, silkscreen is the printed ink. */
+:root {
   color-scheme: dark;
   --bg: #141316;
   --card: #1c1b20;

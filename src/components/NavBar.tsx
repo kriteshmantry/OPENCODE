@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link, useLocation } from 'react-router-dom'
 import OpenCodeLogo from './OpenCodeLogo'
-import { MASKS, type Mask } from '../theme'
 
 const NAV_LINKS = [
   { label: 'Overview', to: '/' },
@@ -13,13 +12,11 @@ const NAV_LINKS = [
 ]
 
 interface Props {
-  theme: Mask
-  onThemeToggle: () => void
   onJoinClick?: () => void
   onOpenSearch?: () => void
 }
 
-export default function NavBar({ theme, onThemeToggle, onJoinClick, onOpenSearch }: Props) {
+export default function NavBar({ onJoinClick, onOpenSearch }: Props) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
@@ -83,8 +80,6 @@ export default function NavBar({ theme, onThemeToggle, onJoinClick, onOpenSearch
             Search
             <kbd className="font-mono text-[10px] px-1.5 py-0.5 bg-muted text-muted-fg">Ctrl K</kbd>
           </button>
-
-          <MaskSwitch theme={theme} onToggle={onThemeToggle} />
 
           <button
             data-magnetic
@@ -160,26 +155,5 @@ export default function NavBar({ theme, onThemeToggle, onJoinClick, onOpenSearch
         )}
       </AnimatePresence>
     </header>
-  )
-}
-
-/** Two square swatches; the board is "printed" on whichever is selected */
-function MaskSwitch({ theme, onToggle }: { theme: Mask; onToggle: () => void }) {
-  const next = theme === 'purple' ? 'black' : 'purple'
-  return (
-    <button
-      onClick={onToggle}
-      className="flex items-center gap-1 h-9 px-2 border border-borderc hover:border-fg/40 transition-colors cursor-pointer"
-      aria-label={`Switch to ${MASKS[next].label.toLowerCase()}`}
-      title={`${MASKS[theme].label}. Switch to ${MASKS[next].label.toLowerCase()}`}
-    >
-      {(Object.keys(MASKS) as Mask[]).map(m => (
-        <span
-          key={m}
-          className={`w-4 h-4 transition-shadow ${theme === m ? 'shadow-[0_0_0_2px_var(--primary)]' : 'opacity-70'}`}
-          style={{ background: MASKS[m].swatch, border: '1px solid rgba(244,239,228,0.35)' }}
-        />
-      ))}
-    </button>
   )
 }
