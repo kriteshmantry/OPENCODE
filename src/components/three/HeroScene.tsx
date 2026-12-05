@@ -107,7 +107,8 @@ export default function HeroScene(props: HeroSceneProps) {
     <Canvas
       flat
       dpr={[1, 1.75]}
-      frameloop={!active ? 'never' : reduced ? 'demand' : 'always'}
+      // Under the intro, draw once so the shaders compile, then wait for the page to be revealed
+      frameloop={!active ? 'never' : reduced || !props.ready ? 'demand' : 'always'}
       camera={{ fov: 34, near: 0.1, far: 160, position: [12, 16, 20] }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
