@@ -35,11 +35,12 @@ drwxr-xr-x  PhishKit/        phishing simulation platform`,
   bl4ckh4t   — social engineering
   vuln_v1ctor — defensive security
   0day_0mar  — zero-day research`,
-  events: `Upcoming events:
-  [2026-10-15] NullCTF 2026 — 48h competition
-  [2026-10-22] Workshop: Reverse Engineering 101
-  [2026-11-01] BreakIn Hackathon (72h)
-  [2026-11-10] Talk: Zero-Day Disclosure Ethics`,
+  events: `Events run by OpenCode:
+  [2026-11-14] HackInnovision, 12-hour hackathon at Innovision 2026
+  [2026-01-03] HackNITR 7.0, hackathon (3–4 Jan)
+  [2024-11-10] OpenChase, hybrid treasure hunt at Innovision 2K24
+
+Nothing is open right now. See /events for more.`,
   'cat flag.txt': `Decrypting... ████████████████ 100%
 
   🏴 ${FLAG}

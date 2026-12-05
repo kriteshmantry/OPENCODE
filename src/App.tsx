@@ -191,7 +191,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage onJoinClick={() => setJoinModalOpen(true)} ready={boot !== 'loading'} />} />
           <Route path="/domains" element={<DomainsPage onJoinClick={() => setJoinModalOpen(true)} />} />
-          <Route path="/events" element={<EventsPage />} />
+          <Route path="/events" element={<EventsPage onJoinClick={() => setJoinModalOpen(true)} />} />
           <Route path="/team" element={<TeamPage onJoinClick={() => setJoinModalOpen(true)} />} />
           <Route path="/github" element={<GithubPage />} />
         </Routes>
