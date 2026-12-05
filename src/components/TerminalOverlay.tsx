@@ -26,15 +26,14 @@ drwxr-xr-x  BruteForge/      password audit framework
 drwxr-xr-x  CryptoMesh/      p2p encrypted messaging
 drwxr-xr-x  VulnScan/        auto vulnerability scanner
 drwxr-xr-x  PhishKit/        phishing simulation platform`,
-  members: `root@nullsec ~ $ cat /etc/members
-  [REDACTED] — Team Lead, pwn specialist
-  0xAl1ce    — RE & malware analysis
-  n3tw0rk_b  — network & OSINT
-  cr4ckm3    — crypto & steganography
-  gh0stwr1tr — web exploitation
-  bl4ckh4t   — social engineering
-  vuln_v1ctor — defensive security
-  0day_0mar  — zero-day research`,
+  members: `OpenCode core team, 2026–27:
+  Abhijeet Biswal        President
+  Manikanta              Vice President
+  Krish Agarwal          Tech Lead
+  Aishwary Jhunjhunwala  Secretary
+  Vani Mittal            Design Lead
+
+Meet them at /team.`,
   events: `Events run by OpenCode:
   [2026-11-14] HackInnovision, 12-hour hackathon at Innovision 2026
   [2026-01-03] HackNITR 7.0, hackathon (3–4 Jan)
