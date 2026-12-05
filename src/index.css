@@ -256,6 +256,24 @@ body,
   animation: xori-led 1.8s ease-in-out infinite;
 }
 
+/* Text sized by measuring it: it must not transition, or the measurement reads the old size
+   (the reduced-motion rule below gives every property a tiny transition) */
+.fit-text,
+.fit-text * {
+  transition: none !important;
+}
+
+/* Team page: a scan line running down the empty photo slot */
+@keyframes team-scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(300%); }
+}
+.team-scan {
+  top: 0;
+  background: linear-gradient(to bottom, transparent, rgba(168, 145, 255, 0.22) 85%, rgba(168, 145, 255, 0.7));
+  animation: team-scan 2.6s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
 /* Magnetic buttons: transform is driven by components/fx/PointerEffects */
 [data-magnetic] {
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -268,7 +286,8 @@ body,
   .cursor-blink,
   .flicker,
   .xori-eyes,
-  .xori-led {
+  .xori-led,
+  .team-scan {
     animation: none !important;
   }
   [data-magnetic] {
