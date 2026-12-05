@@ -16,7 +16,6 @@ import SecurityPolicyModal from './components/SecurityPolicyModal'
 import SubmitProjectModal from './components/SubmitProjectModal'
 import LoadingScreen from './components/LoadingScreen'
 import GithubPage from './pages/GithubPage'
-import type { Mask } from './theme'
 import ScrollProgress from './components/fx/ScrollProgress'
 import RouteTransition from './components/fx/RouteTransition'
 import PointerEffects from './components/fx/PointerEffects'
@@ -48,13 +47,6 @@ const KONAMI = [
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true)
-  const [theme, setTheme] = useState<Mask>(() => {
-    if (typeof window !== 'undefined') {
-      // Older visits stored 'green' / 'blue'; anything unknown starts on purple
-      if (localStorage.getItem('opencode_theme') === 'black') return 'black'
-    }
-    return 'purple'
-  })
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [joinModalOpen, setJoinModalOpen] = useState(false)
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
@@ -127,19 +119,6 @@ export default function App() {
     }
   }, [isAnyModalOpen])
 
-  useEffect(() => {
-    localStorage.setItem('opencode_theme', theme)
-    const root = document.documentElement
-    root.setAttribute('data-theme', theme)
-    // classList, not className: Lenis keeps its own class on <html>
-    root.classList.remove('theme-purple', 'theme-black', 'theme-green', 'theme-blue')
-    root.classList.add(`theme-${theme}`)
-  }, [theme])
-
-  const toggleTheme = useCallback(() => {
-    setTheme(t => (t === 'purple' ? 'black' : 'purple'))
-  }, [])
-
   // Hidden CTF flag in console
   useEffect(() => {
     const parts = ['FLAG{h4ck_th3', '_pl4n3t_0x', 'DEADBEEF}']
@@ -198,8 +177,6 @@ export default function App() {
       <PointerEffects />
 
       <NavBar
-        theme={theme}
-        onThemeToggle={toggleTheme}
         onJoinClick={() => setJoinModalOpen(true)}
         onOpenSearch={() => setCommandPaletteOpen(true)}
       />
@@ -237,8 +214,6 @@ export default function App() {
         onOpenSubmitProjectModal={() => setSubmitProjectModalOpen(true)}
         onOpenTerminal={() => setTerminalOpen(true)}
         onOpenSecurityModal={() => setSecurityModalOpen(true)}
-        onToggleTheme={toggleTheme}
-        currentTheme={theme}
       />
     </div>
   )

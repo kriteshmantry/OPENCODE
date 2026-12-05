@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 
 /** The solder-mask colours, read from the CSS tokens so the 3D board follows the theme switch */
 export type BoardPalette = {
-  theme: string
   bg: string
   mask: string
   trace: string
@@ -13,33 +12,24 @@ export type BoardPalette = {
 }
 
 function read(): BoardPalette {
-  const root = document.documentElement
-  const cs = getComputedStyle(root)
+  const cs = getComputedStyle(document.documentElement)
   const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback
   return {
-    theme: root.getAttribute('data-theme') || 'purple',
-    bg: v('--bg', '#221338'),
-    mask: v('--card', '#2c1a49'),
-    trace: v('--trace', '#4d3378'),
+    bg: v('--bg', '#141316'),
+    mask: v('--card', '#1c1b20'),
+    trace: v('--trace', '#36333e'),
     fg: v('--fg', '#f4efe4'),
     primary: v('--primary', '#e9bc52'),
-    epoxy: v('--epoxy', '#17141d'),
-    etch: v('--etch', '#9a93ab'),
+    epoxy: v('--epoxy', '#0b0a0d'),
+    etch: v('--etch', '#8d8899'),
   }
 }
 
 export function useBoardPalette() {
   const [palette, setPalette] = useState(read)
   useEffect(() => {
-    const update = () =>
-      setPalette(prev => {
-        const next = read()
-        return next.bg === prev.bg && next.mask === prev.mask && next.theme === prev.theme ? prev : next
-      })
-    update()
-    const mo = new MutationObserver(update)
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
-    return () => mo.disconnect()
+    // Tokens are fixed now, so one read on mount is enough
+    setPalette(read())
   }, [])
   return palette
 }

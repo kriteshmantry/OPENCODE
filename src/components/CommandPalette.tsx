@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import { MASKS, type Mask } from '../theme'
 import { DOMAINS } from '../data/domains'
 
 export interface PaletteItem {
@@ -20,8 +19,6 @@ interface Props {
   onOpenSubmitProjectModal: () => void
   onOpenTerminal: () => void
   onOpenSecurityModal: () => void
-  onToggleTheme: () => void
-  currentTheme?: Mask
 }
 
 export default function CommandPalette({
@@ -31,8 +28,6 @@ export default function CommandPalette({
   onOpenSubmitProjectModal,
   onOpenTerminal,
   onOpenSecurityModal,
-  onToggleTheme,
-  currentTheme = 'purple',
 }: Props) {
   const [query, setQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
@@ -81,16 +76,6 @@ export default function CommandPalette({
       action: () => {
         onClose()
         onOpenSecurityModal()
-      },
-    },
-    {
-      id: 'act-theme',
-      title: `Switch to the ${currentTheme === 'purple' ? 'black' : 'purple'} solder mask`,
-      category: 'Actions',
-      subtitle: `The board is printed on ${MASKS[currentTheme].label.toLowerCase()} right now`,
-      shortcut: 'Theme',
-      action: () => {
-        onToggleTheme()
       },
     },
 
