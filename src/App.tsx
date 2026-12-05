@@ -46,7 +46,8 @@ const KONAMI = [
 ]
 
 export default function App() {
-  const [isLoading, setIsLoading] = useState(true)
+  // loading: the intro covers the page; revealing: the page shows through the gold O; done: the intro has gone
+  const [boot, setBoot] = useState<'loading' | 'revealing' | 'done'>('loading')
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [joinModalOpen, setJoinModalOpen] = useState(false)
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
@@ -107,9 +108,9 @@ export default function App() {
     }
   }, [])
 
-  // Pause Lenis scrolling when modals are open
+  // Pause Lenis scrolling when modals are open, and while the intro covers the page
   const isAnyModalOpen =
-    terminalOpen || joinModalOpen || commandPaletteOpen || securityModalOpen || submitProjectModalOpen
+    boot === 'loading' || terminalOpen || joinModalOpen || commandPaletteOpen || securityModalOpen || submitProjectModalOpen
   useEffect(() => {
     if (!lenisRef.current) return
     if (isAnyModalOpen) {
@@ -168,7 +169,12 @@ export default function App() {
     <div className="min-h-screen bg-bg text-fg" style={{ fontFamily: 'var(--font-sans)' }}>
       {/* Dedicated Boot Loading Screen */}
       <AnimatePresence>
-        {isLoading && <LoadingScreen onComplete={() => setIsLoading(false)} />}
+        {boot !== 'done' && (
+          <LoadingScreen
+            onReveal={() => setBoot(b => (b === 'loading' ? 'revealing' : b))}
+            onComplete={() => setBoot('done')}
+          />
+        )}
       </AnimatePresence>
 
       <ScrollToTop lenis={lenisRef} />
@@ -183,7 +189,7 @@ export default function App() {
 
       <main>
         <Routes>
-          <Route path="/" element={<HomePage onJoinClick={() => setJoinModalOpen(true)} ready={!isLoading} />} />
+          <Route path="/" element={<HomePage onJoinClick={() => setJoinModalOpen(true)} ready={boot !== 'loading'} />} />
           <Route path="/domains" element={<DomainsPage onJoinClick={() => setJoinModalOpen(true)} />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/team" element={<TeamPage onJoinClick={() => setJoinModalOpen(true)} />} />
