@@ -1,147 +1,125 @@
-# Backend & Database Architecture — OPENCODE (NullSec Collective)
+# Backend and database: OpenCode
 
-A concise, comprehensive guide covering the backend architecture, PostgreSQL database schema, security policies, data flows, and environment configuration for the **OPENCODE / NullSec Collective** web application.
+How the OpenCode website stores data: the Supabase database, its security policies, the client code that talks to it, and how to set it up. For the site itself, see [README.md](README.md).
 
----
-
-## 1. High-Level Architecture
-
-* **Backend Paradigm:** Serverless Backend-as-a-Service (BaaS) powered by **Supabase**.
-* **Database Engine:** Managed **PostgreSQL** with Row-Level Security (RLS) and native extensions (`uuid-ossp`, `pgcrypto`).
-* **Client SDK:** `@supabase/supabase-js` (v2.117.2).
-* **API Paradigm:** Auto-generated RESTful API via PostgREST, direct client-to-database communication secured through cryptographic JWTs and PostgreSQL RLS.
-* **Resilience & Offline Strategy:** Built-in **dual-mode driver** (`src/lib/supabase.ts`):
-  * **Cloud Mode (Live):** Executes queries directly against Supabase when environment keys are detected.
-  * **Local Sandbox Mode (Fallback):** Automatically activates when keys are absent or invalid, seamlessly routing reads and writes to browser `localStorage` and bundled baseline records without throwing runtime exceptions.
+The backend is optional. With no configuration the site runs on browser storage, so you can develop without a Supabase project.
 
 ---
 
-## 2. Database Schema (`supabase_schema.sql`)
+## 1. Architecture
 
-The database consists of two core tables inside the `public` schema:
+- **Backend:** [Supabase](https://supabase.com), a hosted backend with no server code of our own.
+- **Database:** managed PostgreSQL with Row-Level Security (RLS) on every table.
+- **Client:** `@supabase/supabase-js` v2, called directly from the browser. Access is controlled by the public anon key and the RLS policies below.
+- **Two modes**, chosen in `src/lib/supabase.ts`:
+  - **Cloud mode:** when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set, reads and writes go to Supabase.
+  - **Local mode:** when they are missing, reads and writes go to the browser's `localStorage` and a built-in list of sample projects. Nothing throws, so the site works the same in development.
 
-### A. `public.projects` Table (Tool & Repository Showcase)
+The Join form shows which mode it used: "Supabase Database" or "Local Storage Sandbox".
 
-Stores open-source cybersecurity tools, research repositories, and utilities contributed by members.
+---
 
-| Column Name | Data Type | Constraints & Defaults | Description |
+## 2. What it is used for
+
+| Feature | Where in the site | Table |
+| :--- | :--- | :--- |
+| Membership applications | The **Join OpenCode** form (`JoinModal`) | `applications` |
+| Open-source project submissions | **Submit an Open Source Project** in the command palette (`Ctrl K`) | `projects` |
+
+The projects list (`Projects.tsx`) is built and reads from `projects`, but it isn't shown on any page right now.
+
+---
+
+## 3. Database schema (`supabase_schema.sql`)
+
+Two tables in the `public` schema.
+
+### `public.applications`: membership applications
+
+| Column | Type | Constraints and defaults | Description |
 | :--- | :--- | :--- | :--- |
-| `id` | `uuid` | `PRIMARY KEY DEFAULT gen_random_uuid()` | Unique project identifier |
-| `name` | `text` | `NOT NULL` | Project name (e.g., *VulnScan*, *BruteForge*) |
-| `"desc"` | `text` | `NOT NULL` | Description of the tool's purpose and capabilities |
-| `tags` | `text[]` | `DEFAULT array[]::text[]` | Category tags (e.g., `['Scanner', 'Automation']`) |
-| `stars` | `integer` | `DEFAULT 0` | GitHub star count / community rating |
-| `lang` | `text` | `NOT NULL DEFAULT 'Rust'` | Primary development language |
-| `"langColor"`| `text` | `DEFAULT '#dea584'` | Hex code color associated with the language |
-| `url` | `text` | `NOT NULL` | GitHub / Git repository URL |
-| `live_url` | `text` | `NULLABLE` | Optional live deployment or docs URL |
-| `author` | `text` | `DEFAULT 'NullSec Member'` | Creator handle or team identifier |
-| `created_at` | `timestamptz`| `DEFAULT timezone('utc'::text, now()) NOT NULL` | Creation timestamp in UTC |
+| `id` | `uuid` | primary key, `gen_random_uuid()` | Application ID |
+| `full_name` | `text` | not null | Applicant's name |
+| `email` | `text` | not null | Contact email |
+| `handle` | `text` | nullable | Discord, Telegram or Matrix handle |
+| `github_url` | `text` | nullable | GitHub or portfolio URL |
+| `role_interest` | `text` | not null | The domain they chose: AI and machine learning, Cybersecurity, Web development, Open source, or Not sure yet |
+| `experience_level` | `text` | not null | Initiate, Apprentice, Practitioner or Veteran |
+| `skills` | `text[]` | default empty array | Technical skills |
+| `statement` | `text` | not null | Why they want to join |
+| `status` | `text` | not null, default `'pending'`, one of `pending`, `reviewed`, `accepted`, `rejected` | Review state |
+| `created_at` | `timestamptz` | not null, default `now()` in UTC | Submission time |
 
-#### Default Seed Data:
-Pre-populated with 6 open-source cybersecurity repositories:
-* `VulnScan` (Python / CVE correlation)
-* `BruteForge` (Rust / GPU hash audit)
-* `MemVault` (C++ / Memory forensics)
-* `NullTrace` (Go / Network packet anonymizer)
-* `CryptoMesh` (Rust / P2P encrypted messaging)
-* `PhishKit` (TypeScript / Phishing simulation)
+### `public.projects`: project showcase
 
----
-
-### B. `public.applications` Table (Membership & Recruitment)
-
-Collects recruit applications for prospective hackers, developers, and researchers joining the collective.
-
-| Column Name | Data Type | Constraints & Defaults | Description |
+| Column | Type | Constraints and defaults | Description |
 | :--- | :--- | :--- | :--- |
-| `id` | `uuid` | `PRIMARY KEY DEFAULT gen_random_uuid()` | Application tracking ID |
-| `full_name` | `text` | `NOT NULL` | Applicant's full name |
-| `email` | `text` | `NOT NULL` | Applicant's contact email |
-| `handle` | `text` | `NULLABLE` | Discord, Telegram, or Matrix handle |
-| `github_url` | `text` | `NULLABLE` | GitHub / Portfolio profile URL |
-| `role_interest` | `text` | `NOT NULL` | Chosen track (e.g., *Offensive Security*, *Reverse Eng*) |
-| `experience_level` | `text` | `NOT NULL` | *Initiate*, *Apprentice*, *Practitioner*, or *Veteran* |
-| `skills` | `text[]` | `DEFAULT array[]::text[]` | Array of technical skills |
-| `statement` | `text` | `NOT NULL` | Motivation and background statement |
-| `status` | `text` | `NOT NULL DEFAULT 'pending'`<br>`CHECK (status IN ('pending', 'reviewed', 'accepted', 'rejected'))` | Application review workflow state |
-| `created_at` | `timestamptz`| `DEFAULT timezone('utc'::text, now()) NOT NULL` | Submission timestamp in UTC |
+| `id` | `uuid` | primary key, `gen_random_uuid()` | Project ID |
+| `name` | `text` | not null | Project name |
+| `"desc"` | `text` | not null | What it does |
+| `tags` | `text[]` | default empty array | Category tags |
+| `stars` | `integer` | default `0` | GitHub stars |
+| `lang` | `text` | not null, default `'Rust'` | Main language |
+| `"langColor"` | `text` | default `'#dea584'` | Hex colour for that language |
+| `url` | `text` | not null | Repository URL |
+| `live_url` | `text` | nullable | Live demo or docs URL |
+| `author` | `text` | default `'NullSec Member'` | Who submitted it |
+| `created_at` | `timestamptz` | not null, default `now()` in UTC | Creation time |
+
+**Seed data.** The schema file inserts six sample projects (VulnScan, BruteForge, MemVault, NullTrace, CryptoMesh and PhishKit). They are placeholder showcase entries from an earlier version of the site, not real OpenCode projects. Remove or replace the `insert` at the bottom of `supabase_schema.sql` before using the table for real.
 
 ---
 
-## 3. Row-Level Security (RLS) & Access Control
+## 4. Row-Level Security
 
-Row-Level Security is strictly enforced on all tables to safeguard data integrity and applicant Personally Identifiable Information (PII):
+RLS is on for both tables. Applications contain personal information, so they can be written by anyone but read only by signed-in admins.
 
-### `projects` Policies:
-1. **Public Read (`SELECT`):**
-   ```sql
-   CREATE POLICY "Allow public read access to projects"
-     ON public.projects FOR SELECT
-     USING (true);
-   ```
-   *Grants anonymous and authenticated visitors read access to the project list.*
-2. **Public Submit (`INSERT`):**
-   ```sql
-   CREATE POLICY "Allow public insert to projects"
-     ON public.projects FOR INSERT
-     WITH CHECK (true);
-   ```
-   *Allows community members to submit new tool repositories.*
+### `applications`
 
-### `applications` Policies (PII Protection):
-1. **Public Submit (`INSERT`):**
-   ```sql
-   CREATE POLICY "Allow public insert to applications"
-     ON public.applications FOR INSERT
-     WITH CHECK (true);
-   ```
-   *Allows prospective members to submit applications without an existing account.*
-2. **Restricted Read (`SELECT`):**
-   ```sql
-   CREATE POLICY "Allow authenticated read to applications"
-     ON public.applications FOR SELECT
-     TO authenticated
-     USING (true);
-   ```
-   *CRITICAL: Public/anonymous users CANNOT read application data. Only authenticated administrators and club leads can inspect submitted applications and PII.*
+| Policy | Operation | Who | Effect |
+| :--- | :--- | :--- | :--- |
+| Allow public insert to applications | `INSERT` | anyone | Prospective members apply without an account |
+| Allow authenticated read to applications | `SELECT` | signed-in users only | Visitors cannot read applications; only people signed in to your Supabase project can |
+
+### `projects`
+
+| Policy | Operation | Who | Effect |
+| :--- | :--- | :--- | :--- |
+| Allow public read access to projects | `SELECT` | anyone | The project list is public |
+| Allow public insert to projects | `INSERT` | anyone | Anyone can submit a project |
+
+Because project inserts are open to anyone, treat submitted projects as unreviewed. If spam becomes a problem, restrict that policy or add a review step.
 
 ---
 
-## 4. Client-Side Data Layer (`src/lib/supabase.ts`)
+## 5. Client code (`src/lib/supabase.ts`)
 
-The application consumes the backend via dedicated service functions:
+- **`isSupabaseConfigured()`** returns true when both environment variables are set and are not the placeholder values.
+- **`getProjects()`** reads `projects` ordered by `stars` descending. In local mode, or if the query fails or returns nothing, it returns projects saved in `localStorage['opencode_custom_projects']` followed by the built-in `DEFAULT_PROJECTS`.
+- **`createProject(input)`** inserts a project and returns the saved row. In local mode it saves to `localStorage['opencode_custom_projects']` with an ID like `local-<timestamp>`.
+- **`submitApplication(input)`** inserts an application with `status: 'pending'` and returns its ID and the mode used. In local mode it saves to `localStorage['opencode_applications']` with an ID like `APP-LOC-123456`.
 
-* **Configuration Guard:**
-  ```typescript
-  isSupabaseConfigured(): boolean
-  ```
-  Validates that `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are present and differ from placeholder boilerplate.
-* **`getProjects()`**:
-  * Attempts to fetch records from `public.projects` ordered by `stars DESC`.
-  * Fallback: Reads custom additions from `localStorage['opencode_custom_projects']` combined with `DEFAULT_PROJECTS`.
-* **`createProject(projectInput)`**:
-  * Inserts the record into Supabase `projects` with single-row return (`.select().single()`).
-  * Fallback: Saves to `localStorage['opencode_custom_projects']` with a generated ID (`local-<timestamp>`).
-* **`submitApplication(appInput)`**:
-  * Inserts applicant payload with default `status: 'pending'`.
-  * Fallback: Saves to `localStorage['opencode_applications']` and returns a formatted mock ID (`APP-LOC-XXXXXX`).
+Types are in `src/types/database.ts`.
+
+Local-mode applications stay in the visitor's own browser. They are never sent anywhere, so a club lead will not see them. Set up Supabase before you rely on the Join form to collect applications.
 
 ---
 
-## 5. Environment Configuration
+## 6. Setup
 
-To link your live Supabase cloud project, create a `.env` file in the root directory:
-
-```env
-# .env
-VITE_SUPABASE_URL=https://your-project-id.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-public-api-key-here
-```
-
-### Setup Steps:
 1. Create a project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor** in the Supabase dashboard.
-3. Paste and run the entire contents of `supabase_schema.sql`.
-4. Copy the **Project URL** and **Anon Public Key** from `Project Settings -> API` into `.env`.
-5. Restart the development server (`npm run dev`). The UI will switch from `📦 Local Store` to `⚡ Supabase DB`.
+2. Open **SQL Editor** in the dashboard and run the whole of `supabase_schema.sql`.
+3. Copy the **Project URL** and the **anon public key** from **Project Settings, API**.
+4. Copy `.env.example` to `.env` and fill them in:
+
+   ```env
+   VITE_SUPABASE_URL=https://your-project-id.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-anon-public-api-key-here
+   ```
+
+5. Restart the dev server (`pnpm dev`). The Join form will now say "Supabase Database".
+6. For the live site, add the same two variables in the Vercel project settings under **Environment Variables**, then redeploy. Variables starting with `VITE_` are embedded in the browser bundle at build time.
+
+**Keys.** The anon key is designed to be public, because RLS is what protects the data. Never put the `service_role` key in this project or in a `VITE_` variable.
+
+To read applications, sign in to the Supabase dashboard and open the **Table Editor**, or query them as an authenticated user.
